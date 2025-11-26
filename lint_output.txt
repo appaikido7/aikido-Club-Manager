@@ -1,0 +1,72 @@
+
+> aikidomanagerpro@0.0.0 lint
+> eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0
+
+
+/Users/cooringstory/Documents/aikidomanagerpro/App.tsx
+  10:3  warning  'X' is defined but never used     @typescript-eslint/no-unused-vars
+  21:3  warning  'User' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/cooringstory/Documents/aikidomanagerpro/components/Attendance.tsx
+    1:27  warning  'useEffect' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+    4:10  warning  'Session' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+   32:23  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/Users/cooringstory/Documents/aikidomanagerpro/components/Attendance.tsx:32:23
+  30 |   });
+  31 |
+> 32 |   const attendeeIds = watch('attendeeIds');
+     |                       ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  33 |   const taughtTechniqueIds = watch('taughtTechniqueIds') || [];
+  34 |   const selectedDate = watch('date');
+  35 |   const selectedType = watch('type');  react-hooks/incompatible-library
+   34:9   warning  'selectedDate' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+   35:9   warning  'selectedType' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+  168:51  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                react/no-unescaped-entities
+
+/Users/cooringstory/Documents/aikidomanagerpro/components/Auth.tsx
+   6:37  warning  'LoginFormValues' is defined but never used  @typescript-eslint/no-unused-vars
+  55:19  warning  Unexpected any. Specify a different type     @typescript-eslint/no-explicit-any
+
+/Users/cooringstory/Documents/aikidomanagerpro/components/Dashboard.tsx
+  17:65  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/cooringstory/Documents/aikidomanagerpro/components/Finance.tsx
+  3:35  warning  'Check' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/cooringstory/Documents/aikidomanagerpro/components/Inventory.tsx
+   3:10  warning  'Package' is defined but never used                       @typescript-eslint/no-unused-vars
+   3:41  warning  'PenTool' is defined but never used                       @typescript-eslint/no-unused-vars
+   4:10  warning  'InventoryItem' is defined but never used                 @typescript-eslint/no-unused-vars
+  11:36  warning  'updateInventoryItem' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  38:26  warning  Unexpected any. Specify a different type                  @typescript-eslint/no-explicit-any
+  39:36  warning  Unexpected any. Specify a different type                  @typescript-eslint/no-explicit-any
+
+/Users/cooringstory/Documents/aikidomanagerpro/components/MemberDashboard.tsx
+  3:57  warning  'ChevronRight' is defined but never used  @typescript-eslint/no-unused-vars
+  6:18  warning  't' is assigned a value but never used    @typescript-eslint/no-unused-vars
+
+/Users/cooringstory/Documents/aikidomanagerpro/components/Members.tsx
+   18:17  warning  'Section' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+   39:23  warning  'setGradeFilter' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+   43:16  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-explicit-any
+   67:27  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/Users/cooringstory/Documents/aikidomanagerpro/components/Members.tsx:67:27
+  65 |   });
+  66 |
+> 67 |   const selectedSection = watch('section');
+     |                           ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  68 |
+  69 |   // Update grade when section changes
+  70 |   useEffect(() => {  react-hooks/incompatible-library
+   90:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-explicit-any
+   91:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-explicit-any
+  113:33  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-explicit-any
+
+✖ 27 problems (1 error, 26 warnings)
+

@@ -1,0 +1,5 @@
+{
+  "name": "AikidoManagerPro",
+  "description": "A high-end, minimalist SaaS-style application for managing Aikido dojos. Features member tracking, intelligent grading systems, attendance monitoring, and customizable settings.",
+  "requestFramePermissions": []
+}
