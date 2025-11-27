@@ -53,10 +53,11 @@ const NavItem = ({
   <button
     onClick={onClick}
     title={collapsed ? label : undefined}
-    className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${active
-      ? 'bg-card shadow-sm border border-border text-primary'
-      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-      } ${collapsed ? 'justify-center' : ''}`}
+    className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${
+      active
+        ? 'bg-card shadow-sm border border-border text-primary'
+        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+    } ${collapsed ? 'justify-center' : ''}`}
   >
     <Icon
       size={20}
@@ -100,12 +101,7 @@ const Layout = () => {
       document.documentElement.classList.remove('dark');
     }
 
-    // RTL Handling for Arabic
-    if (state.settings.language === 'ar') {
-      document.documentElement.setAttribute('dir', 'rtl');
-    } else {
-      document.documentElement.setAttribute('dir', 'ltr');
-    }
+    document.documentElement.setAttribute('dir', 'ltr');
   }, [state.settings.darkMode, state.settings.language]);
 
   const toggleDarkMode = () => {
@@ -197,23 +193,21 @@ const Layout = () => {
       <aside
         className={`
         fixed lg:static inset-y-0 left-0 z-50 bg-background border-r border-border transform transition-all duration-300 ease-in-out flex flex-col
-        ${mobileMenuOpen ? 'translate-x-0 w-64' : state.settings.language === 'ar' ? 'translate-x-full lg:translate-x-0' : '-translate-x-full lg:translate-x-0'}
+        ${mobileMenuOpen ? 'translate-x-0 w-64' : '-translate-x-full lg:translate-x-0'}
         ${sidebarCollapsed ? 'lg:w-20' : 'lg:w-64'}
       `}
       >
         <div className="flex flex-col h-full p-4">
           {/* Logo */}
           <div
-            className={`flex items-center space-x-3 px-2 py-4 mb-6 ${sidebarCollapsed ? 'justify-center' : ''} ${state.settings.language === 'ar' ? 'space-x-reverse' : ''}`}
+            className={`flex items-center space-x-3 px-2 py-4 mb-6 ${sidebarCollapsed ? 'justify-center' : ''}`}
           >
             <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center text-primary-foreground font-bold shadow-lg flex-shrink-0">
               AM
             </div>
             {!sidebarCollapsed && (
               <div className="animate-in fade-in duration-200">
-                <h1 className="text-sm font-bold text-foreground leading-tight">
-                  AikidoManager
-                </h1>
+                <h1 className="text-sm font-bold text-foreground leading-tight">AikidoManager</h1>
                 <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
                   Pro Edition
                 </p>
@@ -228,7 +222,7 @@ const Layout = () => {
                 icon={LayoutDashboard}
                 label={t('dashboard')}
                 active={true}
-                onClick={() => { }}
+                onClick={() => {}}
                 collapsed={sidebarCollapsed}
               />
             ) : (
@@ -391,24 +385,14 @@ const Layout = () => {
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               className="hidden lg:flex text-muted-foreground hover:text-primary transition-colors"
             >
-              {sidebarCollapsed ? (
-                state.settings.language === 'ar' ? (
-                  <PanelLeftClose size={20} />
-                ) : (
-                  <PanelLeftOpen size={20} />
-                )
-              ) : state.settings.language === 'ar' ? (
-                <PanelLeftOpen size={20} />
-              ) : (
-                <PanelLeftClose size={20} />
-              )}
+              {sidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
             </button>
           </div>
 
           <div className="flex items-center space-x-2 rtl:space-x-reverse">
             {/* Language Selector */}
             <div className="flex items-center mr-2 rtl:ml-2 rtl:mr-0 border border-border rounded-lg overflow-hidden">
-              {['fr', 'ar', 'en'].map((lang) => (
+              {['fr', 'en'].map((lang) => (
                 <button
                   key={lang}
                   onClick={() => changeLanguage(lang as Language)}

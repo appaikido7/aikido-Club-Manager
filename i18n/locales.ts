@@ -1,4 +1,4 @@
-export type Language = 'en' | 'fr' | 'ar';
+export type Language = 'en' | 'fr';
 
 export const translations = {
   en: {

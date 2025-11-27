@@ -5,7 +5,7 @@ import { Session } from '@supabase/supabase-js';
 export const useAuth = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [userRole, setUserRole] = useState<'admin' | 'member' | 'guest'>('guest');
+  const [userRole, setUserRole] = useState<'admin' | 'teacher' | 'member' | 'guest'>('guest');
 
   useEffect(() => {
     // Initial Session Check
@@ -40,7 +40,7 @@ export const useAuth = () => {
         .maybeSingle();
 
       if (data?.role) {
-        setUserRole(data.role as 'admin' | 'member');
+        setUserRole(data.role as 'admin' | 'teacher' | 'member');
       } else {
         // If user exists in Auth but not in Members table, they are a guest
         // You might want to auto-create a member record here or handle it in the UI

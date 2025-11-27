@@ -11,6 +11,25 @@ import { translations, Language, TranslationKey } from '../lib/i18n';
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+const LOCAL_PREFS_KEY = 'user-preferences';
+const pickLocalPrefs = (prefs: Partial<Settings>) => {
+  const allowed: Partial<Settings> = {};
+  if (prefs.darkMode !== undefined) allowed.darkMode = prefs.darkMode;
+  if (prefs.language) allowed.language = prefs.language;
+  if (prefs.theme) allowed.theme = prefs.theme;
+  return allowed;
+};
+const readLocalPrefs = (): Partial<Settings> => {
+  try {
+    const stored = localStorage.getItem(LOCAL_PREFS_KEY);
+    if (!stored) return {};
+    return pickLocalPrefs(JSON.parse(stored));
+  } catch (err) {
+    console.error('Error reading local preferences:', err);
+    return {};
+  }
+};
+
 const defaultSettings: Settings = {
   clubName: 'Aikido Club',
   teacherName: 'Sensei',
@@ -52,12 +71,26 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     totalRevenue: paymentsRevenue,
     overduePayments: paymentsOverdue
   } = usePayments(userRole, session?.user.id);
-  const { inventory, loading: inventoryLoading, addInventoryItem, deleteInventoryItem } = useInventory();
+  const {
+    inventory,
+    loading: inventoryLoading,
+    addInventoryItem,
+    deleteInventoryItem
+  } = useInventory();
   const { syllabus, loading: syllabusLoading } = useSyllabus();
 
   // 3. Local State for Settings (Singleton)
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [settingsLoading, setSettingsLoading] = useState(true);
+
+  // Load local preferences for non-admins (theme/language/dark mode)
+  useEffect(() => {
+    if (userRole === 'admin') return;
+    const localPrefs = readLocalPrefs();
+    if (Object.keys(localPrefs).length > 0) {
+      setSettings((prev) => ({ ...prev, ...localPrefs }));
+    }
+  }, [userRole]);
 
   // Fetch Settings
   useEffect(() => {
@@ -67,7 +100,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (error && error.code !== 'PGRST116') throw error; // Ignore not found error
 
         if (data) {
-          setSettings({
+          const baseSettings: Settings = {
             clubName: data.club_name,
             teacherName: data.teacher_name,
             hoursForGrade: data.hours_for_grade,
@@ -78,7 +111,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             theme: data.theme || 'default',
             language: data.language,
             defaultSessionTime: data.default_session_time || '18:30'
-          });
+          };
+          const merged =
+            userRole === 'admin' ? baseSettings : { ...baseSettings, ...readLocalPrefs() };
+          setSettings(merged);
         }
       } catch (error) {
         console.error('Error fetching settings:', error);
@@ -88,7 +124,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     fetchSettings();
-  }, []);
+  }, [userRole]);
 
   // Sync Dark Mode & Theme
   useEffect(() => {
@@ -109,6 +145,21 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [settings.darkMode, settings.theme]);
 
   const updateSettings = async (newSettings: Partial<Settings>) => {
+    // Non-admins: treat as local preference only (avoid RLS write failures)
+    if (userRole !== 'admin') {
+      const localPrefs = pickLocalPrefs(newSettings);
+      if (Object.keys(localPrefs).length === 0) return;
+      setSettings((prev) => ({ ...prev, ...localPrefs }));
+      try {
+        const existing = localStorage.getItem(LOCAL_PREFS_KEY);
+        const parsed = existing ? JSON.parse(existing) : {};
+        localStorage.setItem(LOCAL_PREFS_KEY, JSON.stringify({ ...parsed, ...localPrefs }));
+      } catch (err) {
+        console.error('Error saving local preferences:', err);
+      }
+      return;
+    }
+
     try {
       const { error } = await supabase
         .from('settings')
@@ -185,7 +236,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         paymentsTotal,
         paymentsRevenue,
         paymentsOverdue,
-        isAdmin: userRole === 'admin'
+        isAdmin: userRole === 'admin',
+        isCoach: userRole === 'teacher'
       }}
     >
       {children}

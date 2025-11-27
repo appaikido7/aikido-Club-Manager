@@ -3,7 +3,7 @@ import { Session as SupabaseSession } from '@supabase/supabase-js';
 export type Grade = string; // Simplified to string to support custom child grades
 
 export type Section = 'Adult' | 'Child';
-export type Language = 'en' | 'fr' | 'ar';
+export type Language = 'en' | 'fr';
 
 export interface Member {
   id: string;
@@ -82,7 +82,7 @@ export interface AppState {
   syllabus: Technique[];
   loading: boolean;
   session: SupabaseSession | null;
-  userRole: 'admin' | 'member' | 'guest';
+  userRole: 'admin' | 'teacher' | 'member' | 'guest';
   currentUser: Member | undefined;
 }
 
@@ -98,7 +98,6 @@ export interface AppContextType {
   addInventoryItem: (
     item: Omit<InventoryItem, 'id'>
   ) => Promise<{ success: boolean; error?: unknown }>;
-  updateInventoryItem: (id: string, updates: Partial<InventoryItem>) => Promise<void>;
   deleteInventoryItem: (id: string) => Promise<void>;
   // Pagination & Search
   membersPage: number;
@@ -112,10 +111,8 @@ export interface AppContextType {
   paymentsTotal: number;
   paymentsRevenue: number;
   paymentsOverdue: Payment[];
-
-  resetData: () => void;
-  refreshData: () => Promise<void>;
   signOut: () => Promise<void>;
   t: (key: string) => string; // Translation function
   isAdmin: boolean;
+  isCoach: boolean;
 }

@@ -2,7 +2,10 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-export const usePayments = (userRole: 'admin' | 'member' | 'guest', userId?: string) => {
+export const usePayments = (
+  userRole: 'admin' | 'teacher' | 'member' | 'guest',
+  userId?: string
+) => {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const pageSize = 20;

@@ -80,9 +80,7 @@ const Finance = () => {
           </div>
           <div>
             <p className="text-sm text-muted-foreground">{t('pendingOverdue')}</p>
-            <h3 className="text-2xl font-bold text-foreground">
-              {paymentsOverdue.length}
-            </h3>
+            <h3 className="text-2xl font-bold text-foreground">{paymentsOverdue.length}</h3>
           </div>
         </div>
       </div>
@@ -101,9 +99,7 @@ const Finance = () => {
                 className="bg-card p-3 rounded-lg border border-orange-200 dark:border-slate-700 shadow-sm flex justify-between items-center"
               >
                 <div>
-                  <p className="text-sm font-bold text-foreground">
-                    {getMemberName(p.memberId)}
-                  </p>
+                  <p className="text-sm font-bold text-foreground">{getMemberName(p.memberId)}</p>
                   <p className="text-xs text-muted-foreground">
                     {p.type} • {p.date}
                   </p>
@@ -126,9 +122,7 @@ const Finance = () => {
       {/* All Transactions */}
       <div className="bg-card rounded-xl border border-border overflow-hidden shadow-sm">
         <div className="px-6 py-4 border-b border-border">
-          <h3 className="text-sm font-bold text-foreground">
-            {t('recentTransactions')}
-          </h3>
+          <h3 className="text-sm font-bold text-foreground">{t('recentTransactions')}</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
@@ -143,29 +137,23 @@ const Finance = () => {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
               {sortedPayments.map((payment) => (
-                <tr
-                  key={payment.id}
-                  className="hover:bg-muted/50 transition-colors"
-                >
-                  <td className="px-6 py-4 text-sm text-muted-foreground">
-                    {payment.date}
-                  </td>
+                <tr key={payment.id} className="hover:bg-muted/50 transition-colors">
+                  <td className="px-6 py-4 text-sm text-muted-foreground">{payment.date}</td>
                   <td className="px-6 py-4 text-sm font-medium text-foreground">
                     {getMemberName(payment.memberId)}
                   </td>
-                  <td className="px-6 py-4 text-sm text-muted-foreground">
-                    {payment.type}
-                  </td>
+                  <td className="px-6 py-4 text-sm text-muted-foreground">{payment.type}</td>
                   <td className="px-6 py-4 text-sm font-mono text-foreground">
                     {state.settings.currency}
                     {payment.amount.toFixed(2)}
                   </td>
                   <td className="px-6 py-4">
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${payment.status === 'Paid'
-                        ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                        : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
-                        }`}
+                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
+                        payment.status === 'Paid'
+                          ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                          : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
+                      }`}
                     >
                       {getStatusLabel(payment.status)}
                     </span>

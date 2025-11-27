@@ -40,18 +40,17 @@ const SettingsView = () => {
     <div className="w-full max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500 pb-10">
       <div className="flex items-center justify-between border-b border-border pb-6">
         <div>
-          <h2 className="text-2xl font-bold text-foreground">
-            {t('settingsTitle')}
-          </h2>
+          <h2 className="text-2xl font-bold text-foreground">{t('settingsTitle')}</h2>
           <p className="text-muted-foreground text-sm mt-1">{t('settingsSubtitle')}</p>
         </div>
         {isAdmin && (
           <button
             onClick={handleSave}
-            className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-2 transition-all ${isSaved
-              ? 'bg-green-600 text-white'
-              : 'bg-primary hover:bg-primary/90 text-primary-foreground'
-              }`}
+            className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-2 transition-all ${
+              isSaved
+                ? 'bg-green-600 text-white'
+                : 'bg-primary hover:bg-primary/90 text-primary-foreground'
+            }`}
           >
             <Save size={16} />
             <span>{isSaved ? t('saved') : t('saveChanges')}</span>
@@ -62,9 +61,7 @@ const SettingsView = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* General Information */}
         <section className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground">
-            {t('generalInfo')}
-          </h3>
+          <h3 className="text-lg font-semibold text-foreground">{t('generalInfo')}</h3>
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
@@ -109,7 +106,9 @@ const SettingsView = () => {
             </label>
             <select
               value={formData.theme}
-              onChange={(e) => setFormData({ ...formData, theme: e.target.value as any })}
+              onChange={(e) =>
+                setFormData({ ...formData, theme: e.target.value as Settings['theme'] })
+              }
               disabled={!isAdmin}
               className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -118,15 +117,12 @@ const SettingsView = () => {
               <option value="ocean">Ocean (Blue)</option>
               <option value="volcano">Volcano (Red)</option>
             </select>
-
           </div>
         </section>
 
         {/* Grading & Rules */}
         <section className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground">
-            {t('gradingRules')}
-          </h3>
+          <h3 className="text-lg font-semibold text-foreground">{t('gradingRules')}</h3>
           <div className="bg-muted/50 p-5 rounded-xl border border-border space-y-5">
             <div>
               <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
@@ -175,9 +171,7 @@ const SettingsView = () => {
                 <input
                   type="time"
                   value={formData.defaultSessionTime}
-                  onChange={(e) =>
-                    setFormData({ ...formData, defaultSessionTime: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, defaultSessionTime: e.target.value })}
                   disabled={!isAdmin}
                   className="w-32 px-3 py-2 bg-background border border-border rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 />
@@ -189,9 +183,7 @@ const SettingsView = () => {
 
       {/* Session Types */}
       <section className="space-y-4 pt-6 border-t border-border">
-        <h3 className="text-lg font-semibold text-foreground">
-          {t('sessionTypes')}
-        </h3>
+        <h3 className="text-lg font-semibold text-foreground">{t('sessionTypes')}</h3>
         <p className="text-sm text-muted-foreground mb-2">
           Define the categories of classes available in the schedule.
         </p>
@@ -213,26 +205,24 @@ const SettingsView = () => {
             </div>
           ))}
         </div>
-        {
-          isAdmin && (
-            <div className="flex space-x-2">
-              <input
-                type="text"
-                placeholder={t('addType')}
-                value={newSessionType}
-                onChange={(e) => setNewSessionType(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && addSessionType()}
-                className="flex-1 max-w-md px-3 py-2 bg-card border border-border rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground transition-colors"
-              />
-              <button
-                onClick={addSessionType}
-                className="bg-card border border-border hover:bg-muted text-muted-foreground px-3 py-2 rounded-lg transition-colors shadow-sm"
-              >
-                <Plus size={20} />
-              </button>
-            </div>
-          )
-        }
+        {isAdmin && (
+          <div className="flex space-x-2">
+            <input
+              type="text"
+              placeholder={t('addType')}
+              value={newSessionType}
+              onChange={(e) => setNewSessionType(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && addSessionType()}
+              className="flex-1 max-w-md px-3 py-2 bg-card border border-border rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground transition-colors"
+            />
+            <button
+              onClick={addSessionType}
+              className="bg-card border border-border hover:bg-muted text-muted-foreground px-3 py-2 rounded-lg transition-colors shadow-sm"
+            >
+              <Plus size={20} />
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );

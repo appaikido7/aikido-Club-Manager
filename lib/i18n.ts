@@ -4,6 +4,8 @@ export const translations = {
     dashboard: 'Tableau de bord',
     members: 'Membres',
     attendance: 'Présences',
+    attendanceTitle: 'Présence & Contenu',
+    attendanceSubtitle: 'Notez les présents et ce qui a été enseigné.',
     grading: 'Grades',
     finance: 'Finance',
     inventory: 'Inventaire',
@@ -78,6 +80,9 @@ export const translations = {
     taughtTechniques: 'Techniques Enseignées',
     selectTechniques: 'Sélectionner des techniques...',
     recordSession: 'Enregistrer la séance',
+    lessonContent: 'Contenu du cours',
+    confirmSession: 'Valider la séance',
+    saving: 'Enregistrement...',
 
     // Finance
     financeTitle: 'Gestion Financière',
@@ -119,6 +124,8 @@ export const translations = {
     dashboard: 'Dashboard',
     members: 'Members',
     attendance: 'Attendance',
+    attendanceTitle: 'Attendance & Lesson Plan',
+    attendanceSubtitle: 'Record who was here and what was taught.',
     grading: 'Grading',
     finance: 'Finance',
     inventory: 'Inventory',
@@ -193,6 +200,9 @@ export const translations = {
     taughtTechniques: 'Taught Techniques',
     selectTechniques: 'Select techniques...',
     recordSession: 'Record Session',
+    lessonContent: 'Lesson Content',
+    confirmSession: 'Confirm Session',
+    saving: 'Saving...',
 
     // Finance
     financeTitle: 'Financial Management',

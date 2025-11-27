@@ -92,6 +92,18 @@ begin
 end;
 $$ language plpgsql security definer;
 
+-- Helper function to check if user is coach/teacher
+create or replace function is_coach()
+returns boolean as $$
+begin
+  return exists (
+    select 1 from members
+    where user_id = auth.uid()
+    and role in ('teacher', 'coach')
+  );
+end;
+$$ language plpgsql security definer;
+
 -- Settings: Everyone can read, only Admins can update
 drop policy if exists "Enable read access for all users" on settings;
 create policy "Enable read access for all users" on settings for select using (true);
@@ -110,13 +122,26 @@ drop policy if exists "Admins can view all members" on members;
 create policy "Admins can view all members" on members for select
 using (is_admin());
 
+drop policy if exists "Coaches can view all members" on members;
+create policy "Coaches can view all members" on members for select
+using (is_coach());
+
 drop policy if exists "Admins can insert members" on members;
 create policy "Admins can insert members" on members for insert
 with check (is_admin());
 
+drop policy if exists "Coaches can insert members" on members;
+create policy "Coaches can insert members" on members for insert
+with check (is_coach() and role <> 'admin');
+
 drop policy if exists "Admins can update members" on members;
 create policy "Admins can update members" on members for update
 using (is_admin());
+
+drop policy if exists "Coaches can update members" on members;
+create policy "Coaches can update members" on members for update
+using (is_coach())
+with check (is_coach() and role <> 'admin');
 
 drop policy if exists "Admins can delete members" on members;
 create policy "Admins can delete members" on members for delete
@@ -131,10 +156,16 @@ create policy "Everyone can view sessions" on sessions for select using (true);
 drop policy if exists "Admins can manage sessions" on sessions;
 create policy "Admins can manage sessions" on sessions for all using (is_admin());
 
+drop policy if exists "Coaches can manage sessions" on sessions;
+create policy "Coaches can manage sessions" on sessions for all using (is_coach());
+
 -- Inventory:
 -- Admins manage inventory.
 drop policy if exists "Admins manage inventory" on inventory;
 create policy "Admins manage inventory" on inventory for all using (is_admin());
+
+drop policy if exists "Coaches manage inventory" on inventory;
+create policy "Coaches manage inventory" on inventory for all using (is_coach());
 
 -- Payments:
 -- Members can view their own payments.

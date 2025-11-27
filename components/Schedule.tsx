@@ -51,10 +51,7 @@ const Schedule = () => {
     // Empty slots for days before the 1st
     for (let i = 0; i < firstDay; i++) {
       days.push(
-        <div
-          key={`empty-${i}`}
-          className="h-32 bg-muted/50 border border-border/50"
-        ></div>
+        <div key={`empty-${i}`} className="h-32 bg-muted/50 border border-border/50"></div>
       );
     }
 
@@ -113,9 +110,7 @@ const Schedule = () => {
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-bold text-foreground">Schedule</h2>
-          <p className="text-sm text-muted-foreground">
-            Monthly overview of classes and events.
-          </p>
+          <p className="text-sm text-muted-foreground">Monthly overview of classes and events.</p>
         </div>
         <div className="flex items-center space-x-4 bg-card p-1 rounded-lg border border-border shadow-sm">
           <button

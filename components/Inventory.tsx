@@ -7,9 +7,10 @@ import { inventorySchema, InventoryFormValues } from '../lib/validation';
 import { toast } from 'sonner';
 
 const Inventory = () => {
-  const { state, addInventoryItem, deleteInventoryItem, t, isAdmin } = useStore();
+  const { state, addInventoryItem, deleteInventoryItem, t, isAdmin, isCoach } = useStore();
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const canManageInventory = isAdmin || isCoach;
 
   const {
     register,
@@ -73,12 +74,10 @@ const Inventory = () => {
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-foreground">
-            {t('inventoryTitle')}
-          </h2>
+          <h2 className="text-2xl font-bold text-foreground">{t('inventoryTitle')}</h2>
           <p className="text-sm text-muted-foreground">{t('inventorySubtitle')}</p>
         </div>
-        {isAdmin && (
+        {canManageInventory && (
           <button
             onClick={() => setIsModalOpen(true)}
             className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-2 transition-colors"
@@ -120,7 +119,7 @@ const Inventory = () => {
                   </p>
                 </div>
               </div>
-              {isAdmin && (
+              {canManageInventory && (
                 <button
                   onClick={() => deleteInventoryItem(item.id)}
                   className="text-muted-foreground hover:text-destructive transition-colors"
@@ -132,12 +131,13 @@ const Inventory = () => {
 
             <div className="mt-4 pt-4 border-t border-border flex justify-between items-center text-sm">
               <span
-                className={`px-2 py-0.5 rounded text-xs font-medium border ${item.condition === 'New'
-                  ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800'
-                  : item.condition === 'Worn'
-                    ? 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800'
-                    : 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800'
-                  }`}
+                className={`px-2 py-0.5 rounded text-xs font-medium border ${
+                  item.condition === 'New'
+                    ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800'
+                    : item.condition === 'Worn'
+                      ? 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800'
+                      : 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800'
+                }`}
               >
                 {getConditionLabel(item.condition)}
               </span>
@@ -158,9 +158,7 @@ const Inventory = () => {
             onClick={() => setIsModalOpen(false)}
           />
           <div className="relative w-full max-w-md bg-card rounded-xl shadow-2xl p-6 animate-in zoom-in-95 duration-200 border border-border">
-            <h3 className="text-lg font-bold text-foreground mb-4">
-              {t('addItem')}
-            </h3>
+            <h3 className="text-lg font-bold text-foreground mb-4">{t('addItem')}</h3>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useStore } from '../hooks/useStore';
 import { QrCode, Search, CheckCircle, LogOut, User, X } from 'lucide-react';
 import { Member, Session } from '../types';
@@ -10,6 +10,24 @@ const Kiosk = ({ onExit }: { onExit: () => void }) => {
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [confirmationMsg, setConfirmationMsg] = useState('');
   const [isScanning, setIsScanning] = useState(false);
+
+  const handleCheckIn = useCallback(
+    async (memberId: string) => {
+      const today = new Date().toISOString().split('T')[0];
+
+      const session: Omit<Session, 'id'> = {
+        date: today,
+        type: 'Kiosk Check-in',
+        attendeeIds: [memberId],
+        duration: state.settings.sessionDuration,
+        taughtTechniqueIds: []
+      };
+
+      await addSession(session);
+      setConfirmationMsg(t('checkInSuccess'));
+    },
+    [addSession, state.settings.sessionDuration, t]
+  );
 
   // Auto-clear confirmation
   useEffect(() => {
@@ -47,7 +65,7 @@ const Kiosk = ({ onExit }: { onExit: () => void }) => {
             console.warn('Member not found for ID:', decodedText);
           }
         },
-        (error) => {
+        () => {
           // Error callback (ignore for now as it triggers on every frame without QR)
         }
       );
@@ -58,30 +76,7 @@ const Kiosk = ({ onExit }: { onExit: () => void }) => {
         scanner.clear().catch((error) => console.error('Failed to clear scanner', error));
       }
     };
-  }, [isScanning, state.members]);
-
-  const handleCheckIn = async (memberId: string) => {
-    const today = new Date().toISOString().split('T')[0];
-
-    // Check if session exists for today, else create one (Simplified logic for Kiosk)
-    // Ideally, the teacher opens a session, and kiosk adds to it.
-    // For this MVP, we create a generic "Kiosk Check-in" session for today if not exists, or add to it.
-    // BUT, reusing `addSession` might be heavy. Let's just create a session entry for this user.
-
-    // Better approach: Just find today's session (assuming one exists) or create a placeholder.
-    // Let's create a specific session type "Kiosk Entry"
-
-    const session: Omit<Session, 'id'> = {
-      date: today,
-      type: 'Kiosk Check-in',
-      attendeeIds: [memberId],
-      duration: state.settings.sessionDuration,
-      taughtTechniqueIds: []
-    };
-
-    await addSession(session);
-    setConfirmationMsg(t('checkInSuccess'));
-  };
+  }, [handleCheckIn, isScanning, state.members]);
 
   const filteredMembers = state.members.filter(
     (m) => m.status === 'Active' && m.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -114,7 +109,9 @@ const Kiosk = ({ onExit }: { onExit: () => void }) => {
               <CheckCircle size={64} className="text-white" />
             </div>
             <h2 className="text-4xl font-bold text-foreground mb-2">{confirmationMsg}</h2>
-            <p className="text-xl text-muted-foreground">Have a good training, {selectedMember?.name}!</p>
+            <p className="text-xl text-muted-foreground">
+              Have a good training, {selectedMember?.name}!
+            </p>
           </div>
         ) : (
           <div className="w-full space-y-8">
@@ -150,7 +147,9 @@ const Kiosk = ({ onExit }: { onExit: () => void }) => {
                   >
                     <X size={24} />
                   </button>
-                  <h3 className="text-xl font-bold mb-4 text-center text-foreground">{t('scanQR')}</h3>
+                  <h3 className="text-xl font-bold mb-4 text-center text-foreground">
+                    {t('scanQR')}
+                  </h3>
                   <div id="reader" className="overflow-hidden rounded-lg"></div>
                   <p className="text-center text-sm text-muted-foreground mt-4">
                     Position the QR code within the frame

@@ -18,7 +18,7 @@ export const useSyllabus = () => {
       if (error) throw error;
 
       // Map to Technique interface
-      return (data || []).map((item: any) => ({
+      return (data || []).map((item) => ({
         id: item.technique.id,
         name: item.technique.name,
         category: item.technique.category,

@@ -36,8 +36,10 @@ const Members = () => {
     setMembersPage,
     membersTotal,
     setMembersSearch,
-    isAdmin
+    isAdmin,
+    isCoach
   } = useStore();
+  const canManageMembers = isAdmin || isCoach;
   const [gradeFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -118,7 +120,7 @@ const Members = () => {
   };
 
   const toggleSelection = (id: string) => {
-    if (!isAdmin) return; // Prevent selection if not admin
+    if (!canManageMembers) return; // Prevent selection if not admin/coach
     const newSelected = new Set(selectedIds);
     if (newSelected.has(id)) newSelected.delete(id);
     else newSelected.add(id);
@@ -126,7 +128,7 @@ const Members = () => {
   };
 
   const toggleSelectAll = () => {
-    if (!isAdmin) return;
+    if (!canManageMembers) return;
     if (selectedIds.size === filteredMembers.length && filteredMembers.length > 0) {
       setSelectedIds(new Set());
     } else {
@@ -140,7 +142,7 @@ const Members = () => {
     e: React.MouseEvent
   ) => {
     e.stopPropagation();
-    if (!isAdmin) return;
+    if (!canManageMembers) return;
     updateMember(id, { status: currentStatus === 'Active' ? 'Inactive' : 'Active' });
   };
 
@@ -151,6 +153,10 @@ const Members = () => {
     } else if (action === 'deactivate') {
       ids.forEach((id) => updateMember(id, { status: 'Inactive' }));
     } else if (action === 'delete') {
+      if (!isAdmin) {
+        toast.error('Seuls les admins peuvent supprimer des membres.');
+        return;
+      }
       if (window.confirm(`Are you sure you want to delete ${ids.length} members?`)) {
         deleteMembers(ids);
       }
@@ -233,7 +239,7 @@ const Members = () => {
             <Download size={16} />
             <span className="hidden sm:inline">{t('export')}</span>
           </button>
-          {isAdmin && (
+          {canManageMembers && (
             <button
               onClick={() => setIsAddModalOpen(true)}
               className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-2 transition-colors"
@@ -246,7 +252,7 @@ const Members = () => {
       </div>
 
       {/* Floating Bulk Actions Bar */}
-      {isAdmin && selectedIds.size > 0 && (
+      {canManageMembers && selectedIds.size > 0 && (
         <div className="absolute top-12 left-0 right-0 z-10 mx-auto w-full max-w-2xl transform transition-all duration-300 ease-out">
           <div className="bg-slate-900 text-white p-2 rounded-lg shadow-xl flex items-center justify-between px-4 py-3">
             <span className="text-sm font-medium flex items-center gap-2">
@@ -269,12 +275,14 @@ const Members = () => {
                 <AlertCircle size={14} /> {t('deactivate')}
               </button>
               <div className="h-4 w-px bg-slate-700 mx-2"></div>
-              <button
-                onClick={() => handleBulkAction('delete')}
-                className="text-xs font-medium text-red-400 hover:bg-slate-700 px-3 py-1.5 rounded-md flex items-center gap-2"
-              >
-                <Trash2 size={14} /> {t('delete')}
-              </button>
+              {isAdmin && (
+                <button
+                  onClick={() => handleBulkAction('delete')}
+                  className="text-xs font-medium text-red-400 hover:bg-slate-700 px-3 py-1.5 rounded-md flex items-center gap-2"
+                >
+                  <Trash2 size={14} /> {t('delete')}
+                </button>
+              )}
             </div>
             <button
               onClick={() => setSelectedIds(new Set())}
@@ -381,9 +389,7 @@ const Members = () => {
                           className="w-9 h-9 rounded-full object-cover border border-border"
                         />
                         <div>
-                          <p className="text-sm font-medium text-foreground">
-                            {member.name}
-                          </p>
+                          <p className="text-sm font-medium text-foreground">{member.name}</p>
                           <p className="text-xs text-muted-foreground">
                             {member.section === 'Child' ? t('child') : t('adult')}
                           </p>
@@ -398,9 +404,7 @@ const Members = () => {
                     <td className="px-6 py-4">
                       <div className="w-full">
                         <div className="flex justify-between text-xs mb-1">
-                          <span className="text-muted-foreground">
-                            {member.totalHours}h
-                          </span>
+                          <span className="text-muted-foreground">{member.totalHours}h</span>
                           <span className="text-muted-foreground text-[10px]">
                             {Math.round(progress)}%
                           </span>
@@ -422,7 +426,9 @@ const Members = () => {
                       </button>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${member.role === 'admin' ? 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-800' : 'bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${member.role === 'admin' ? 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-800' : 'bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}
+                      >
                         {member.role || 'member'}
                       </span>
                     </td>
@@ -477,11 +483,10 @@ const Members = () => {
           <div className="relative w-full max-w-lg bg-card rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
             <div className="px-6 py-4 border-b border-border bg-muted/50 flex justify-between items-center">
               <div>
-                <h3 className="text-lg font-bold text-foreground">
-                  {t('syllabus')}
-                </h3>
+                <h3 className="text-lg font-bold text-foreground">{t('syllabus')}</h3>
                 <p className="text-sm text-muted-foreground">
-                  {activeTab === 'syllabus' ? 'Progress for' : 'Digital Card for'} {state.members.find((m) => m.id === activeSyllabusMemberId)?.name}
+                  {activeTab === 'syllabus' ? 'Progress for' : 'Digital Card for'}{' '}
+                  {state.members.find((m) => m.id === activeSyllabusMemberId)?.name}
                 </p>
               </div>
               <div className="flex bg-muted rounded-lg p-1 mr-4">
@@ -580,9 +585,7 @@ const Members = () => {
           />
           <div className="relative w-full max-w-lg bg-card rounded-xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/50">
-              <h3 className="text-lg font-semibold text-foreground">
-                {t('addMember')}
-              </h3>
+              <h3 className="text-lg font-semibold text-foreground">{t('addMember')}</h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
                 className="text-muted-foreground hover:text-foreground transition-colors rounded-lg p-1 hover:bg-muted"
@@ -593,7 +596,10 @@ const Members = () => {
             <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-4 overflow-y-auto">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="col-span-1 md:col-span-2">
-                  <label htmlFor="name" className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5">
+                  <label
+                    htmlFor="name"
+                    className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5"
+                  >
                     {t('fullName')}
                   </label>
                   <input
@@ -607,7 +613,10 @@ const Members = () => {
                   )}
                 </div>
                 <div className="col-span-1 md:col-span-2">
-                  <label htmlFor="email" className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5">
+                  <label
+                    htmlFor="email"
+                    className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5"
+                  >
                     {t('email')}
                   </label>
                   <input
@@ -621,7 +630,10 @@ const Members = () => {
                   )}
                 </div>
                 <div>
-                  <label htmlFor="section" className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5">
+                  <label
+                    htmlFor="section"
+                    className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5"
+                  >
                     {t('section')}
                   </label>
                   <select
@@ -634,7 +646,10 @@ const Members = () => {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="grade" className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5">
+                  <label
+                    htmlFor="grade"
+                    className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5"
+                  >
                     {t('grade')}
                   </label>
                   <select

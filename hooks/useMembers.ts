@@ -46,7 +46,8 @@ export const useMembers = (session: Session | null) => {
         masteredTechniques: m.mastered_techniques || [],
         section: m.section || 'Adult',
         assignedWeaponId: m.assigned_weapon_id,
-        userId: m.user_id
+        userId: m.user_id,
+        role: m.role || 'member'
       }));
 
       return { members, count: count || 0 };
@@ -86,7 +87,8 @@ export const useMembers = (session: Session | null) => {
           avatar: member.avatar,
           status: member.status,
           section: member.section,
-          mastered_techniques: member.masteredTechniques
+          mastered_techniques: member.masteredTechniques,
+          role: member.role
         }
       ]);
       if (error) throw error;

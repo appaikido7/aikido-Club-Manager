@@ -5,12 +5,12 @@ import React from 'react';
 const TestComponent = () => <div>Hello World</div>;
 
 describe('Test Setup', () => {
-    it('should pass', () => {
-        expect(true).toBe(true);
-    });
+  it('should pass', () => {
+    expect(true).toBe(true);
+  });
 
-    it('should render component', () => {
-        render(<TestComponent />);
-        expect(screen.getByText('Hello World')).toBeInTheDocument();
-    });
+  it('should render component', () => {
+    render(<TestComponent />);
+    expect(screen.getByText('Hello World')).toBeInTheDocument();
+  });
 });

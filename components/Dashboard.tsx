@@ -45,7 +45,6 @@ const StatCard = ({ title, value, subtext, icon: Icon, trend }: StatCardProps) =
 
 const AttendanceChart = () => {
   const { state, t } = useStore();
-  const isDark = state.settings.darkMode;
 
   // Calculate last 7 days attendance
   const data = React.useMemo(() => {
@@ -69,17 +68,11 @@ const AttendanceChart = () => {
 
   return (
     <div className="bg-card p-5 rounded-xl border border-border shadow-sm h-full w-full flex flex-col">
-      <h3 className="text-sm font-bold text-foreground mb-4">
-        {t('weeklyAttendance')}
-      </h3>
+      <h3 className="text-sm font-bold text-foreground mb-4">{t('weeklyAttendance')}</h3>
       <div className="w-full h-[250px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              stroke="hsl(var(--border))"
-            />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
             <XAxis
               dataKey="name"
               axisLine={false}
@@ -101,7 +94,12 @@ const AttendanceChart = () => {
                 color: 'hsl(var(--foreground))'
               }}
             />
-            <Bar dataKey="attendees" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} barSize={32} />
+            <Bar
+              dataKey="attendees"
+              fill="hsl(var(--primary))"
+              radius={[4, 4, 0, 0]}
+              barSize={32}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -111,7 +109,6 @@ const AttendanceChart = () => {
 
 const PedagogicalStats = () => {
   const { state, t } = useStore();
-  const isDark = state.settings.darkMode;
 
   // Aggregate taught techniques by category from sessions
   const displayData = React.useMemo(() => {
@@ -143,9 +140,7 @@ const PedagogicalStats = () => {
   return (
     <div className="bg-card p-5 rounded-xl border border-border shadow-sm h-full w-full flex flex-col">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-sm font-bold text-foreground">
-          {t('pedagogicalStats')}
-        </h3>
+        <h3 className="text-sm font-bold text-foreground">{t('pedagogicalStats')}</h3>
         <PieChart size={16} className="text-muted-foreground" />
       </div>
       <div className="w-full h-[250px]">
